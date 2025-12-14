@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposal: Node & Token Sale Platform V7 (Full Content)</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&family=Roboto:wght@300;400;500;700&display=swap');
+
+        :root {
+            --primary: #020617; /* Deep Night */
+            --secondary: #3b82f6; /* Bright Blue */
+            --accent: #f59e0b; /* Gold */
+            --paper: #ffffff;
+            --text-main: #334155;
+            --page-width: 210mm;
+            --page-height: 297mm;
+            --anim-speed: 0.8s;
+        }
+
+        body {
+            background-color: #64748b;
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: auto;
+            padding: 40px 0 100px 0;
+        }
+
+        .scene {
+            width: var(--page-width);
+            height: var(--page-height);
+            perspective: 3000px;
+            flex-shrink: 0;
+        }
+
+        .book {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+        }
+
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background: var(--paper);
+            padding: 35px 45px;
+            box-sizing: border-box;
+            transform-origin: left center;
+            transition: transform var(--anim-speed) cubic-bezier(0.645, 0.045, 0.355, 1);
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            border-radius: 2px;
+            border-right: 1px solid #cbd5e1;
+            overflow-y: auto;
+        }
+
+        .page.flipped {
+            transform: rotateY(-180deg);
+        }
+
+        /* Z-Index Layering - 11 pages */
+        .page:nth-child(1) { z-index: 11; }
+        .page:nth-child(2) { z-index: 10; }
+        .page:nth-child(3) { z-index: 9; }
+        .page:nth-child(4) { z-index: 8; }
+        .page:nth-child(5) { z-index: 7; }
+        .page:nth-child(6) { z-index: 6; }
+        .page:nth-child(7) { z-index: 5; }
+        .page:nth-child(8) { z-index: 4; }
+        .page:nth-child(9) { z-index: 3; }
+        .page:nth-child(10) { z-index: 2; }
+        .page:nth-child(11) { z-index: 1; }
+
+        /* Typography */
+        h1 { font-family: 'Montserrat', sans-serif; font-size: 20pt; font-weight: 700; color: var(--primary); margin: 0 0 10px 0; letter-spacing: -0.5px; }
+        h2 { font-family: 'Montserrat', sans-serif; font-size: 12pt; color: var(--secondary); margin: 0 0 15px 0; font-weight: 600; text-transform: uppercase; }
+        h3 { font-size: 10pt; border-bottom: 2px solid var(--accent); display: inline-block; margin-top: 20px; margin-bottom: 10px; padding-bottom: 2px; font-weight: 700; color: var(--primary); }
+        h4 { font-size: 9pt; font-weight: 700; color: var(--text-main); margin: 8px 0 4px 0; }
+        p, li { font-size: 9pt; line-height: 1.5; color: var(--text-main); margin-bottom: 6px; text-align: justify; }
+        
+        /* Table Styles */
+        table { width: 100%; border-collapse: collapse; margin-top: 5px; font-size: 8.5pt; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        th { background: var(--primary); color: white; padding: 8px; text-align: left; border: 1px solid var(--primary); font-weight: 600; font-family: 'Montserrat'; }
+        td { border: 1px solid #cbd5e1; padding: 8px; vertical-align: top; color: #334155; }
+        tr:nth-child(even) { background-color: #f8fafc; }
+        .col-stt { width: 5%; text-align: center; font-weight: bold; }
+        .col-cat { width: 25%; font-weight: 600; color: var(--secondary); }
+        .col-detail { width: 55%; }
+        .col-hour { width: 15%; text-align: center; font-weight: 700; color: #dc2626; }
+
+        .price-text { color: #dc2626; font-weight: 700; font-family: 'Montserrat'; }
+        .tech-tag { background: #e2e8f0; padding: 2px 6px; border-radius: 4px; font-size: 8pt; font-weight: 600; color: var(--primary); border: 1px solid #cbd5e1; display: inline-block; margin: 2px; }
+
+        /* Footer */
+        .footer { margin-top: auto; border-top: 1px solid #e2e8f0; padding-top: 10px; display: flex; justify-content: space-between; font-size: 8pt; color: #94a3b8; }
+
+        /* Controls */
+        .controls { position: fixed; bottom: 30px; display: flex; gap: 20px; z-index: 100; background: rgba(255,255,255,0.9); padding: 10px 20px; border-radius: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        button { padding: 10px 20px; background: var(--primary); color: white; border: none; border-radius: 20px; cursor: pointer; font-weight: 600; transition: all 0.2s; }
+        button:hover { background: var(--secondary); transform: translateY(-2px); }
+        button:disabled { background: #cbd5e1; cursor: not-allowed; transform: none; }
+        
+        .section-header { background: #f1f5f9; padding: 8px; font-weight: bold; border: 1px solid #cbd5e1; border-bottom: none; margin-top: 15px; font-size: 9pt; color: var(--primary); display: flex; justify-content: space-between;}
+        
+        /* Filling Content Boxes */
+        .content-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px; border-radius: 6px; margin-top: 10px; font-size: 9pt; }
+        .content-box strong { color: var(--secondary); }
+    </style>
+</head>
+<body>
+
+    <div class="scene">
+        <div class="book" id="book">
+
+            <!-- TRANG 1: BÌA -->
+            <div class="page cover" style="background: linear-gradient(135deg, #020617 0%, #1e293b 100%); color: white; border-right: 6px solid var(--accent); display: flex; flex-direction: column; justify-content: center; padding: 60px;">
+                <div style="text-align: center;">
+                    <div style="margin-bottom: 40px;">
+                        <i class="fas fa-network-wired fa-5x" style="color: var(--accent); text-shadow: 0 0 25px rgba(245, 158, 11, 0.6);"></i>
+                    </div>
+                    <h1 style="color: white; font-size: 26pt; margin: 0 0 15px 0; letter-spacing: 1px; line-height: 1.3; font-weight: 800;">
+                        GIẢI PHÁP HẠ TẦNG WEB3 <br>
+                        <span style="color: var(--accent);">NODE SALE & TOKEN ECONOMY</span>
+                    </h1>
+                    <h2 style="color: #94a3b8; font-size: 13pt; margin: 0 0 30px 0; font-weight: 500; letter-spacing: 2px; text-transform: uppercase;">
+                        Xây dựng Đế chế DePIN & Dòng tiền Thụ động Bền vững
+                    </h2>
+                    <div style="width: 120px; height: 4px; background: linear-gradient(90deg, transparent, var(--secondary), transparent); margin: 0 auto 40px;"></div>
+                    <div style="text-align: left; background: rgba(255, 255, 255, 0.03); padding: 30px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.08); margin: 0 auto; max-width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                        <p style="color: var(--secondary); font-weight: 700; margin-bottom: 20px; font-size: 11pt; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 10px;">
+                            Phạm vi giải pháp (Core Capabilities)
+                        </p>
+                        <ul style="list-style: none; padding: 0; margin: 0;">
+                            <li style="margin-bottom: 10px; color: #e2e8f0; display: flex; align-items: start; font-size: 10pt;">
+                                <i class="fas fa-cube" style="color: var(--accent); margin-top: 4px; margin-right: 15px; width: 20px;"></i>
+                                <span><strong>Node License Infrastructure:</strong> Hệ thống phát hành & quản lý NFT Node (ERC-721).</span>
+                            </li>
+                            <li style="margin-bottom: 10px; color: #e2e8f0; display: flex; align-items: start; font-size: 10pt;">
+                                <i class="fas fa-rocket" style="color: var(--accent); margin-top: 4px; margin-right: 15px; width: 20px;"></i>
+                                <span><strong>Smart Token Launchpad:</strong> Quản lý bán đa vòng (Seed/Private/Public), Vesting.</span>
+                            </li>
+                            <li style="margin-bottom: 10px; color: #e2e8f0; display: flex; align-items: start; font-size: 10pt;">
+                                <i class="fas fa-project-diagram" style="color: var(--accent); margin-top: 4px; margin-right: 15px; width: 20px;"></i>
+                                <span><strong>Reward & ROI Engine:</strong> Hệ thống tính thưởng Real-time, mô phỏng lợi nhuận.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div style="margin-top: auto; padding-top: 40px; color: #64748b; font-size: 8pt; text-align: center;">
+                        <p>Tài liệu này chứa thông tin bảo mật và thuộc quyền sở hữu trí tuệ của đơn vị phát triển.</p>
+                        <p>Nghiêm cấm sao chép dưới mọi hình thức khi chưa có sự đồng ý.</p>
+                    </div>
+
+                    <div style="margin-top: 20px; display: flex; justify-content: center; gap: 40px; color: #64748b; font-size: 9.5pt; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 25px;">
+                        <div><i class="fas fa-code-branch" style="color: var(--secondary);"></i> Version: <strong style="color: white;">7.0</strong></div>
+                        <div><i class="fas fa-layer-group" style="color: var(--secondary);"></i> Scope: <strong style="color: white;">Full-stack Web3</strong></div>
+                        <div><i class="fas fa-calendar-alt" style="color: var(--secondary);"></i> Date: <strong style="color: white;">14/12/2025</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TRANG 2: CHIẾN LƯỢC KINH DOANH -->
+            <div class="page">
+                <h1>1. Chiến Lược Kinh Doanh & Tokenomics</h1>
+                <h2>Mô Hình Node-as-a-Service & DePIN</h2>
+                <p>Chúng tôi kiến tạo một nền kinh tế Web3 bền vững (Real Yield Economy), nơi người dùng sở hữu <strong>Node License</strong> - tài sản kỹ thuật số tạo dòng tiền thụ động.</p>
+
+                <h3 style="margin-top: 15px;">1. Phân Tích Dòng Tiền (Revenue Streams)</h3>
+                <table style="margin-top: 5px;">
+                    <tr style="background-color: #f1f5f9;">
+                        <th style="width: 35%">Nguồn Thu</th>
+                        <th>Cơ Chế & Phân Bổ</th>
+                    </tr>
+                    <tr>
+                        <td><strong>1. Doanh thu bán Node</strong></td>
+                        <td>70% Treasury (Vận hành), 20% Reward Pool (Backing Token), 10% Buyback (Đốt).</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2. Marketplace Fees</strong></td>
+                        <td>Thu phí <strong>5-10%</strong> trên mỗi giao dịch chuyển nhượng Node NFT.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>3. Dynamic Claim Tax</strong></td>
+                        <td>Phí rút thưởng linh hoạt: Rút ngay tốn 20% phí, rút sau 30 ngày tốn 0%.</td>
+                    </tr>
+                </table>
+
+                <h3 style="margin-top: 15px;">2. Chiến Lược Giữ Giá Token (Anti-Dump)</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 5px;">
+                    <div style="border: 1px solid #e2e8f0; padding: 10px; border-radius: 4px; background: #f8fafc;">
+                        <strong style="color: var(--secondary);">Emission Control (Halving)</strong>
+                        <p style="font-size: 8.5pt; margin: 5px 0 0 0;">Giảm thưởng 10% mỗi khi bán được 500 Node để tạo khan hiếm.</p>
+                    </div>
+                    <div style="border: 1px solid #e2e8f0; padding: 10px; border-radius: 4px; background: #f8fafc;">
+                        <strong style="color: var(--secondary);">Smart Linear Vesting</strong>
+                        <p style="font-size: 8.5pt; margin: 5px 0 0 0;">Token đào ra vest đều trong 180 ngày, tránh xả ồ ạt.</p>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 15px;">3. Hiệu Ứng Bánh Đà Tăng Trưởng (Flywheel)</h3>
+                <p>Cơ chế Referral 3 tầng (F1-F3) tạo động lực cho User tự đi marketing.</p>
+                <div class="content-box" style="background: #fffbeb; border-color: #fcd34d;">
+                    <strong>Nguyên lý hoạt động:</strong><br>
+                    User mua Node -> Nhận Token -> Token tăng giá (do khan hiếm) -> Thu hút User mới mua Node -> Doanh thu tăng -> Treasury mua lại Token -> Giá tiếp tục tăng.
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <h4>Chân Dung Khách Hàng Mục Tiêu:</h4>
+                    <ul style="font-size: 8.5pt;">
+                        <li><strong>Nhà đầu tư DePIN:</strong> Thích mua "máy đào" ảo để nhận lãi thụ động hàng ngày.</li>
+                        <li><strong>Leader hệ thống:</strong> Thích cơ chế hoa hồng đa tầng để chạy cộng đồng.</li>
+                    </ul>
+                </div>
+                <div class="footer"><span>02 / Chiến lược Kinh Doanh</span><span>BẢN QUYỀN GIẢI PHÁP</span></div>
+            </div>
+
+            <!-- TRANG 3: SOW KỸ THUẬT (TỔNG HỢP) -->
+            <div class="page">
+                <h1>2. Chi Tiết Triển Khai (SOW)</h1>
+                <h2>Phân Tích Hạng Mục Kỹ Thuật (Work Breakdown Structure)</h2>
+                <p>Hệ thống Web3 Full-stack được chia làm 5 module chính, đảm bảo tính chặt chẽ từ logic kinh doanh đến giao diện người dùng.</p>
+
+                <!-- BẢNG 1: BA -->
+                <div class="section-header"><span>I. BUSINESS ANALYSIS (BA) - Phân Tích Nghiệp Vụ</span> <span>104 Giờ</span></div>
+                <table>
+                    <tr><td class="col-stt">1</td><td class="col-cat">Node Logic</td><td class="col-detail">Cấu trúc Node Tiers (Standard/Whale), Cơ chế sinh License Key, Giới hạn mua mỗi ví.</td></tr>
+                    <tr><td class="col-stt">2</td><td class="col-cat">Tokenomics Flow</td><td class="col-detail">Thiết kế luồng Vesting, Công thức tính APY động, Cơ chế Halving phần thưởng.</td></tr>
+                    <tr><td class="col-stt">3</td><td class="col-cat">Referral System</td><td class="col-detail">Mô hình cây hệ thống (Matrix/Sun), Tính toán hoa hồng đa tầng cho Node & Token.</td></tr>
+                </table>
+
+                <!-- BẢNG 2: BLOCKCHAIN -->
+                <div class="section-header"><span>II. BLOCKCHAIN ENGINEERING - Smart Contracts</span> <span>150 Giờ</span></div>
+                <table>
+                    <tr><td class="col-stt">1</td><td class="col-cat">NodeLicense.sol</td><td class="col-detail">ERC-721 NFT chuẩn DePIN. Lưu trữ Metadata (Power, Tier) on-chain. Hàm mintNode().</td></tr>
+                    <tr><td class="col-stt">2</td><td class="col-cat">RewardPool.sol</td><td class="col-detail">Hợp đồng phân phối thưởng. Logic tính toán `claimableAmount` theo block time.</td></tr>
+                    <tr><td class="col-stt">3</td><td class="col-cat">SaleRouter.sol</td><td class="col-detail">Router xử lý thanh toán USDT. Tự động chia tiền về Treasury và Ví Referral.</td></tr>
+                </table>
+
+                <!-- BẢNG 3: BACKEND -->
+                <div class="section-header"><span>III. BACKEND SYSTEM - API & Worker</span> <span>120 Giờ</span></div>
+                <table>
+                    <tr><td class="col-stt">1</td><td class="col-cat">Node API</td><td class="col-detail">API quản lý trạng thái Node (Online/Offline). API tính toán Earnings Forecast.</td></tr>
+                    <tr><td class="col-stt">2</td><td class="col-cat">Blockchain Sync</td><td class="col-detail">Worker Service (Indexer) quét block để đồng bộ sự kiện Mua/Bán/Claim về DB.</td></tr>
+                    <tr><td class="col-stt">3</td><td class="col-cat">Auth Service</td><td class="col-detail">Cơ chế đăng nhập Web3 (Sign Message). Rate Limiting chống DDOS API.</td></tr>
+                </table>
+
+                <!-- BẢNG 4: FRONTEND -->
+                <div class="section-header"><span>IV. FRONTEND (DApp) - Giao Diện Người Dùng</span> <span>110 Giờ</span></div>
+                <table>
+                    <tr><td class="col-stt">1</td><td class="col-cat">Node Market</td><td class="col-detail">Giao diện mua Node (Storefront). Hiển thị các gói, giá, và lợi nhuận ước tính.</td></tr>
+                    <tr><td class="col-stt">2</td><td class="col-cat">Mining Dashboard</td><td class="col-detail">Màn hình theo dõi hiệu suất đào. Biểu đồ Real-time Reward. Nút Claim thưởng.</td></tr>
+                    <tr><td class="col-stt">3</td><td class="col-cat">Affiliate Center</td><td class="col-detail">Trang quản lý Ref: Link giới thiệu, Danh sách F1/F2, Tổng hoa hồng đã nhận.</td></tr>
+                </table>
+
+                <!-- BẢNG 5: ADMIN -->
+                <div class="section-header"><span>V. ADMIN PORTAL (CMS) - Quản Trị Vận Hành</span> <span>50 Giờ</span></div>
+                <table>
+                    <tr><td class="col-stt">1</td><td class="col-cat">User & Finance</td><td class="col-detail">Quản lý User, Duyệt KYC. Thống kê doanh thu, Rút tiền về ví lạnh.</td></tr>
+                    <tr><td class="col-stt">2</td><td class="col-cat">System Config</td><td class="col-detail">Cài đặt thông số: Chỉnh giá Node, Đóng/Mở vòng bán, Điều chỉnh lãi suất APY.</td></tr>
+                </table>
+
+                <div style="margin-top: 20px; border-top: 2px solid var(--primary); padding-top: 10px;">
+                    <h4>Danh Mục Bàn Giao (Deliverables Checklist):</h4>
+                    <ul style="font-size: 8.5pt; column-count: 2;">
+                        <li>✅ Full Source Code (Gitlab/Github)</li>
+                        <li>✅ Tài liệu API Documentation (Swagger)</li>
+                        <li>✅ Smart Contract Verify Link (BscScan)</li>
+                        <li>✅ Admin Credentials & Private Keys</li>
+                        <li>✅ Video hướng dẫn vận hành CMS</li>
+                        <li>✅ File thiết kế gốc (Figma)</li>
+                    </ul>
+                </div>
+                <div class="footer"><span>03 / Tổng hợp SOW Kỹ thuật</span><span>BẢN QUYỀN GIẢI PHÁP</span></div>
+            </div>
+
+            <!-- TRANG 4: DESIGN -->
+            <div class="page">
+                <h1>3. Triển Khai: Design & Creative</h1>
+                <h2>SOW Phần 5: UI/UX & Visual Art</h2>
+                <p>Hạng mục thiết kế chuyên sâu để tạo ra giao diện "Cyberpunk/DePIN" đẳng cấp.</p>
+
+                <table>
+                    <thead>
+                        <tr><th class="col-stt">#</th><th class="col-cat">Hạng mục</th><th class="col-detail">Chi tiết công việc</th><th class="col-hour">Giờ</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="col-stt">1</td><td class="col-cat">3D Node Assets</td><td>- <strong>3D Modelling:</strong> Vẽ model 3D cho các thiết bị Node.<br>- <strong>NFT Art:</strong> Thiết kế bộ sưu tập hình ảnh đại diện Node License.</td><td class="col-hour">40h</td></tr>
+                        <tr><td class="col-stt">2</td><td class="col-cat">UI System</td><td>- <strong>High-Fidelity UI:</strong> Thiết kế 35+ màn hình (PC & Mobile).<br>- <strong>Dark Mode:</strong> Thiết kế riêng bộ màu Neon/Dark.</td><td class="col-hour">80h</td></tr>
+                        <tr><td class="col-stt">3</td><td class="col-cat">Motion & Visuals</td><td>- <strong>Lottie Animation:</strong> Hiệu ứng "đào coin" chạy ngầm.<br>- <strong>Micro-interactions:</strong> Hiệu ứng hover, click, loading.</td><td class="col-hour">30h</td></tr>
+                    </tbody>
+                </table>
+
+                <h3 style="margin-top: 30px;">Quy Trình Sáng Tạo (Creative Process)</h3>
+                <div style="display: flex; justify-content: space-between; margin-top: 10px; font-size: 9pt;">
+                    <div style="width: 23%; background: #f1f5f9; padding: 10px; border-radius: 4px;">
+                        <strong>1. Discovery</strong><br>Nghiên cứu Brand, Moodboard, tìm phong cách chủ đạo.
+                    </div>
+                    <div style="width: 23%; background: #f1f5f9; padding: 10px; border-radius: 4px;">
+                        <strong>2. Wireframe</strong><br>Vẽ khung xương UX, luồng đi của người dùng.
+                    </div>
+                    <div style="width: 23%; background: #f1f5f9; padding: 10px; border-radius: 4px;">
+                        <strong>3. Visual Design</strong><br>Phủ màu, icon, typography, tạo nên UI hoàn chỉnh.
+                    </div>
+                    <div style="width: 23%; background: #f1f5f9; padding: 10px; border-radius: 4px;">
+                        <strong>4. Prototype</strong><br>Tạo bản demo tương tác để test cảm giác vuốt chạm.
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <h4>Công cụ thực hiện:</h4>
+                    <p>Figma (UI), Blender (3D), Adobe After Effects (Motion), LottieFiles.</p>
+                </div>
+                <div class="footer"><span>04 / SOW 5: Design & Creative</span><span>BẢN QUYỀN GIẢI PHÁP</span></div>
+            </div>
+
+            <!-- TRANG 5: DEVOPS -->
+            <div class="page">
+                <h1>4. Triển Khai: DevOps & Infra</h1>
+                <h2>SOW Phần 6: Hạ Tầng & Bảo Mật</h2>
+                <p>Xây dựng "pháo đài số" để bảo vệ hệ thống trước các đợt tấn công.</p>
+
+                <table>
+                    <thead>
+                        <tr><th class="col-stt">#</th><th class="col-cat">Hạng mục</th><th class="col-detail">Chi tiết kỹ thuật</th><th class="col-hour">Giờ</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="col-stt">1</td><td class="col-cat">Cloud Architecture</td><td>- <strong>Kubernetes (K8s):</strong> Setup cụm Cluster tự động mở rộng.<br>- <strong>CDN Setup:</strong> Tối ưu tốc độ tải trang toàn cầu.</td><td class="col-hour">40h</td></tr>
+                        <tr><td class="col-stt">2</td><td class="col-cat">CI/CD Pipeline</td><td>- <strong>Auto Deploy:</strong> Thiết lập quy trình đẩy code tự động.<br>- <strong>Quality Gate:</strong> Tự động chạy Unit Test.</td><td class="col-hour">24h</td></tr>
+                        <tr><td class="col-stt">3</td><td class="col-cat">Security</td><td>- <strong>WAF Rules:</strong> Cấu hình tường lửa chặn Geo-IP, Botnet.<br>- <strong>Logging Stack:</strong> Setup ELK theo dõi log lỗi.</td><td class="col-hour">36h</td></tr>
+                         <tr><td class="col-stt">4</td><td class="col-cat">Blockchain Nodes</td><td>- <strong>Private RPC:</strong> Cài đặt Node riêng (Geth/BSC) để không bị lag mạng.</td><td class="col-hour">20h</td></tr>
+                    </tbody>
+                </table>
+
+                <h3 style="margin-top: 25px;">Kiến Trúc Bảo Mật Đa Lớp (Security Layers)</h3>
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 6px; font-size: 9pt;">
+                    <ul style="margin: 0; padding-left: 20px;">
+                        <li><strong>Layer 1 (Network):</strong> Cloudflare Enterprise WAF chống DDOS L3/L4.</li>
+                        <li><strong>Layer 2 (Application):</strong> Rate Limiting API, JWT Authentication, Input Validation.</li>
+                        <li><strong>Layer 3 (Data):</strong> Mã hóa Database (Encryption at Rest), Backup S3 Glacier mỗi giờ.</li>
+                        <li><strong>Layer 4 (Blockchain):</strong> Smart Contract Audit, Multisig Wallet cho Admin.</li>
+                    </ul>
+                </div>
+                <div style="margin-top: 15px;">
+                    <p><strong>Cam kết Uptime:</strong> 99.99% trong suốt quá trình mở bán Token Sale.</p>
+                </div>
+                <div class="footer"><span>05 / SOW 6: DevOps & Security</span><span>BẢN QUYỀN GIẢI PHÁP</span></div>
+            </div>
+
+            <!-- TRANG 6: BÁO GIÁ TỔNG HỢP -->
+            <div class="page">
+                <h1>5. Báo Giá Phase 1 (Launch)</h1>
+                <p>Tổng hợp chi phí trọn gói cho Hệ thống Node & Token Sale.</p>
+
+                <table>
+                    <thead>
+                        <tr><th>Hạng mục</th><th>Mô tả bàn giao</th><th>Chi phí</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>1. Design & Branding</strong></td><td>3D Node Assets, Figma Full Flow, Dark/Light Mode.</td><td>$3,500</td></tr>
+                        <tr><td><strong>2. Frontend (DApp)</strong></td><td>Node Market, Dashboard, Web3 Integration.</td><td>$5,000</td></tr>
+                        <tr><td><strong>3. Smart Contracts</strong></td><td>Token, Node NFT (ERC721), Reward Pool, Vesting.</td><td>$6,000</td></tr>
+                        <tr><td><strong>4. Backend System</strong></td><td>API, Database, Node Worker, Auth Service.</td><td>$6,000</td></tr>
+                        <tr><td><strong>5. DevOps & Infra</strong></td><td>K8s Cluster, Security, Private RPC Setup.</td><td>$2,500</td></tr>
+                        <tr style="background: #f1f5f9;"><td colspan="2" style="text-align:right; font-weight:bold; font-size: 11pt;">TỔNG PHÍ XÂY DỰNG:</td><td class="price-text" style="font-size: 14pt;">$23,000</td></tr>
+                    </tbody>
+                </table>
+
+                <h3 style="margin-top: 25px;">Quyền Lợi Đi Kèm (Value Added Services)</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px;">
+                    <div class="content-box" style="margin-top: 0;">
+                        <strong><i class="fas fa-tools"></i> Bảo Hành 6 Tháng</strong><br>
+                        Fix bug miễn phí trọn đời cho các lỗi logic. Hỗ trợ kỹ thuật 24/7 trong 2 tuần đầu mở bán.
+                    </div>
+                    <div class="content-box" style="margin-top: 0;">
+                        <strong><i class="fas fa-chalkboard-teacher"></i> Training & Handover</strong><br>
+                        3 buổi đào tạo Admin trực tiếp. Hướng dẫn cách quản lý ví lạnh và bảo mật Private Key.
+                    </div>
+                    <div class="content-box" style="margin-top: 0;">
+                        <strong><i class="fas fa-server"></i> Free Setup</strong><br>
+                        Miễn phí công setup Server tháng đầu tiên. Tặng gói Cloudflare Pro 1 tháng.
+                    </div>
+                    <div class="content-box" style="margin-top: 0;">
+                        <strong><i class="fas fa-file-contract"></i> Tài Liệu Pháp Lý</strong><br>
+                        Hỗ trợ template Điều khoản sử dụng (Terms of Service) và Chính sách quyền riêng tư cho Web3.
+                    </div>
+                </div>
+                <div class="footer"><span>06 / Báo giá Phase 1</span><span>BẢN QUYỀN GIẢI PHÁP</span></div>
+            </div>
+
+            <!-- TRANG 7: VẬN HÀNH -->
+            <div class="page">
+                <h1>6. Vận Hành Hàng Tháng (OpEx)</h1>
+                <h2>Gói Enterprise 24/7</h2>
+                <p>Chi phí duy trì hệ thống Node & Token hoạt động ổn định ($8,300/tháng).</p>
+
+                <div style="overflow-x: auto;">
+                    <table style="font-size: 8pt;">
+                        <thead><tr><th style="width: 5%">#</th><th style="width: 25%">Hạng mục</th><th>Chi tiết (Specs)</th><th style="width: 15%">Giá</th></tr></thead>
+                        <tbody>
+                            <tr style="background:#e2e8f0"><td colspan="4"><strong>A. INFRA & SECURITY</strong></td></tr>
+                            <tr><td>1</td><td>Server Cluster</td><td>4 Core / 32GB RAM / 100GB NVMe (AWS/DigitalOcean).</td><td>$850</td></tr>
+                            <tr><td>2</td><td>Redis & DB</td><td>PostgreSQL Managed + Redis Caching Cluster.</td><td>$650</td></tr>
+                            <tr><td>3</td><td>Private RPC</td><td>Node riêng ETH/BSC (No lag, High throughput).</td><td>$1,200</td></tr>
+                            <tr><td>4</td><td>Security Suite</td><td>Cloudflare Business, Anti-Bot Management.</td><td>$900</td></tr>
+                            <tr style="background:#e2e8f0"><td colspan="4"><strong>B. HUMAN RESOURCES</strong></td></tr>
+                            <tr><td>5</td><td>DevOps Team</td><td>Trực 24/7, Fix bug nóng trong 15p.</td><td>$1,500</td></tr>
+                            <tr><td>6</td><td>Finance Admin</td><td><strong>Duyệt tay</strong> lệnh rút tiền lớn. Đối soát ví.</td><td>$800</td></tr>
+                            <tr><td>7</td><td>Node Monitor</td><td>Giám sát trạng thái Node mạng lưới.</td><td>$600</td></tr>
+                            <tr><td>8</td><td>Support L2</td><td>Xử lý vé lỗi nạp/rút khó cho User.</td><td>$500</td></tr>
+                            <tr><td>9</td><td>KYC Manual</td><td>Duyệt người dùng bằng tay (nếu AI fail).</td><td>$400</td></tr>
+                            <tr><td>10</td><td>API Fees</td><td>SMS/Email/KYC License costs.</td><td>$150</td></tr>
+                            <tr><td>11</td><td>Maintenance</td><td>Bảo trì định kỳ, cập nhật bản vá lỗi.</td><td>$750</td></tr>
+                            <tr style="background: #fffbeb;"><td colspan="3" style="text-align:right; font-weight:bold;">TỔNG VẬN HÀNH/THÁNG:</td><td class="price-text" style="font-size: 11pt;">$8,300</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 style="margin-top: 20px;">Tại sao cần thuê vận hành (Managed Services)?</h3>
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <div style="flex: 1; border: 1px solid #cbd5e1; padding: 10px; border-radius: 5px;">
+                        <strong style="color: #ef4444;">Tự Vận Hành (Rủi ro cao)</strong>
+                        <ul style="padding-left: 15px; font-size: 8.5pt; margin-top: 5px;">
+                            <li>Phải thuê riêng 1 DevOps ($2k), 1 Backend ($2k), 1 Support.</li>
+                            <li>Không có người trực đêm, sập web lúc 3h sáng mất khách.</li>
+                            <li>Dễ bị hack ví nếu không có quy trình duyệt lạnh.</li>
+                        </ul>
+                    </div>
+                    <div style="flex: 1; border: 1px solid var(--secondary); background: #eff6ff; padding: 10px; border-radius: 5px;">
+                        <strong style="color: var(--secondary);">Thuê Trọn Gói (An tâm)</strong>
+                        <ul style="padding-left: 15px; font-size: 8.5pt; margin-top: 5px;">
+                            <li>Đội ngũ chuyên nghiệp 5 người trực xoay ca.</li>
+                            <li>Quy trình xử lý sự cố chuẩn ISO.</li>
+                            <li>Tiết kiệm 40% so với tự build team in-house.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="footer"><span>07 / Vận hành 20 mục</span><span>BẢN QUYỀN GIẢI PHÁP</span></div>
+            </div>
+
+            <!-- TRANG 8: NÂNG CẤP PHASE 2 -->
+            <div class="page">
+                <h1>7. Gói Nâng Cấp Phase 2</h1>
+                <h2>Extension Pack: Ecosystem Growth</h2>
+                <p>Mở rộng tính năng sau khi đã bán xong Node & Token. <span class="price-text" style="float:right">Trọn gói: $8,000</span></p>
+
+                <table style="font-size: 8.5pt; margin-top: 15px;">
+                    <tr><th style="width: 35%">Module nâng cao</th><th>Giá trị mang lại & Mô tả kỹ thuật</th></tr>
+                    <tr><td><strong>1. Node Marketplace</strong></td><td>Cho phép User mua đi bán lại Node License (NFT) với nhau. Thu phí giao dịch.</td></tr>
+                    <!-- Đã xóa Mobile App theo yêu cầu -->
+                    <tr><td><strong>2. DAO Governance</strong></td><td>Người giữ Node có quyền Vote các quyết định của dự án.</td></tr>
+                    <tr><td><strong>3. Cross-chain Bridge</strong></td><td>Chuyển Token thưởng sang mạng Polygon/Avalanche để thanh khoản.</td></tr>
+                    <tr><td><strong>4. Lucky Draw</strong></td><td>Minigame đốt token dành cho chủ sở hữu Node.</td></tr>
+                    <tr><td><strong>5. Fiat On-Ramp</strong></td><td>Mua Node trực tiếp bằng thẻ Visa/Mastercard (Tích hợp MoonPay).</td></tr>
+                </table>
+
+                <h3 style="margin-top: 30px;">Tầm Nhìn Dài Hạn (Long-term Vision)</h3>
+                <p>Việc tách Phase 2 ra giúp dự án tập trung nguồn lực vào việc bán hàng (Sale) trong giai đoạn đầu. Sau khi có cộng đồng và dòng tiền, chúng ta mới kích hoạt các tính năng này để:</p>
+                <ul>
+                    <li>Giữ chân người dùng (Retention) thông qua Game và DAO.</li>
+                    <li>Mở rộng thanh khoản (Liquidity) qua Bridge và Marketplace.</li>
+                    <li>Tăng cường tiện ích (Utility) cho Token.</li>
+                </ul>
+                <div class="footer"><span>08 / Update Phase 2</span><span>BẢN QUYỀN GIẢI PHÁP</span></div>
+            </div>
+
+            <!-- TRANG 9: LỘ TRÌNH THANH TOÁN (CẬP NHẬT BẢNG CHI TIẾT) -->
+            <div class="page">
+                <h1>8. Lộ Trình Thanh Toán</h1>
+                <p>Kế hoạch giải ngân minh bạch, đảm bảo tiến độ và chất lượng bàn giao.</p>
+
+                <div style="background: #f0fdf4; padding: 15px; border: 1px solid #16a34a; border-radius: 6px; margin-bottom: 20px;">
+                    <p style="margin: 0; font-size: 10pt;"><strong>TỔNG GIÁ TRỊ HỢP ĐỒNG:</strong> <span class="price-text" style="font-size: 14pt; color: #16a34a;">23,000 USD</span> <span style="font-size: 9pt; color: #334155;">(Hai mươi ba nghìn đô la Mỹ)</span></p>
+                    <p style="margin: 5px 0 0 0; font-size: 9pt;"><strong>Áp dụng cho:</strong> Node & Token Sale Platform – Full Web3 System</p>
+                    <p style="margin: 5px 0 0 0; font-size: 9pt;"><strong>Phương án thanh toán:</strong> 02 Đợt (50% - 50%)</p>
+                </div>
+
+                <h3>BẢNG THANH TOÁN THEO TIẾN ĐỘ TRIỂN KHAI</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 8%; text-align: center;">Đợt</th>
+                            <th style="width: 8%; text-align: center;">Tỷ lệ</th>
+                            <th style="width: 18%; text-align: center;">Giá trị (USD)</th>
+                            <th style="width: 20%">Thời điểm</th>
+                            <th>Phạm vi công việc tương ứng (Scope)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="text-align: center; font-weight: bold;">1</td>
+                            <td style="text-align: center;">50%</td>
+                            <td style="text-align: center; font-weight: bold; color: var(--secondary);">11,500 USD</td>
+                            <td>Sau khi ký HĐ & trước khi triển khai</td>
+                            <td>
+                                <ul style="margin: 0; padding-left: 15px;">
+                                    <li>Phân tích nghiệp vụ (BA).</li>
+                                    <li>Thiết kế kiến trúc hệ thống tổng thể.</li>
+                                    <li>Thiết kế Tokenomics & Business Logic.</li>
+                                    <li>Setup môi trường phát triển & DevOps cơ bản.</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center; font-weight: bold;">2</td>
+                            <td style="text-align: center;">50%</td>
+                            <td style="text-align: center; font-weight: bold; color: var(--secondary);">11,500 USD</td>
+                            <td>Sau khi hoàn thành & nghiệm thu</td>
+                            <td>
+                                <ul style="margin: 0; padding-left: 15px;">
+                                    <li>Hoàn thiện Smart Contract & Backend API.</li>
+                                    <li>Hoàn thiện Frontend Dashboard & Web3.</li>
+                                    <li>Test end-to-end & Bàn giao source code.</li>
+                                    <li>Hỗ trợ Deploy Mainnet & Hướng dẫn Admin.</li>
+                                </ul>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3 style="margin-top: 25px;">Phương Thức & Điều Khoản</h3>
+                <ul style="font-size: 9pt;">
+                    <li><strong>Thanh toán:</strong> Chấp nhận chuyển khoản Bank hoặc USDT (Mạng BEP20/TRC20).</li>
+                    <li><strong>Tỷ giá:</strong> Theo tỷ giá Binance P2P tại thời điểm thanh toán.</li>
+                    <li><strong>Hóa đơn:</strong> Xuất hóa đơn VAT (nếu cần, cộng thêm 10%).</li>
+                </ul>
+                <div class="footer"><span>09 / Thanh toán & Hợp đồng</span><span>BẢN QUYỀN GIẢI PHÁP</span></div>
+            </div>
+
+            <!-- TRANG 10: SLA -->
+            <div class="page">
+                <h1>9. Cam Kết & Hỗ Trợ (SLA)</h1>
+                <p>Quy trình xử lý sự cố chuẩn ISO dành cho hệ thống tài chính.</p>
+                
+                <div style="background: #fee2e2; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                    <strong style="color: #991b1b;">🚨 Critical (Sập Node/Web): Phản hồi < 15 phút</strong>
+                    <p style="margin: 5px 0 0 0; font-size: 9pt;">Áp dụng khi hệ thống ngừng hoạt động, lỗi Smart Contract.</p>
+                </div>
+                
+                <div style="background: #fef3c7; padding: 15px; border-radius: 8px;">
+                    <strong style="color: #92400e;">⚠️ Warning (Lỗi hiển thị): Phản hồi < 2 giờ</strong>
+                    <p style="margin: 5px 0 0 0; font-size: 9pt;">Áp dụng khi UI hiển thị sai số dư, lỗi nạp rút nhỏ.</p>
+                </div>
+
+                <h3 style="margin-top: 20px;">Quy Trình Leo Thang (Escalation Matrix)</h3>
+                <table style="margin-top: 5px;">
+                    <tr><th>Cấp độ</th><th>Người phụ trách</th><th>Thời gian giải quyết tối đa</th></tr>
+                    <tr><td>Level 1</td><td>Support Agent</td><td>4 giờ</td></tr>
+                    <tr><td>Level 2</td><td>Technical Lead</td><td>12 giờ</td></tr>
+                    <tr><td>Level 3</td><td>CTO / Founder</td><td>24 giờ</td></tr>
+                </table>
+
+                <h3 style="margin-top: 20px;">Kênh Liên Lạc VIP</h3>
+                <ul>
+                    <li><strong>Telegram Private Group:</strong> Có mặt Founder, Lead Dev, DevOps.</li>
+                    <li><strong>Hotline Khẩn Cấp:</strong> Dành riêng cho Chủ dự án (24/7).</li>
+                </ul>
+                <div class="footer"><span>10 / Cam kết hỗ trợ</span><span>BẢN QUYỀN GIẢI PHÁP</span></div>
+            </div>
+
+            <!-- TRANG 11: LIÊN HỆ -->
+            <div class="page cover" style="background: white; color: var(--primary); border-right: none; justify-content: flex-start; padding-top: 80px;">
+                <h1 style="color: var(--primary); font-size: 32pt; text-align: center;">Let's Build The Unicorn</h1>
+                <p style="color: var(--text-main); text-align: center; margin-bottom: 50px;">Chúng tôi không chỉ bán code, chúng tôi bán sự thịnh vượng.</p>
+                
+                <div style="background: #f8fafc; padding: 40px; border-radius: 12px; width: 80%; margin: 0 auto; box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
+                    <div style="margin-bottom: 20px;">
+                        <strong style="display: block; font-size: 12pt;">Đại Diện:</strong>
+                        <span style="font-size: 11pt;">[Tên Của Bạn]</span>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <strong style="display: block; font-size: 12pt;">Hotline / Zalo:</strong>
+                        <span style="font-size: 11pt;">[Số Điện Thoại]</span>
+                    </div>
+                    <div>
+                        <strong style="display: block; font-size: 12pt;">Email:</strong>
+                        <span style="font-size: 11pt;">[Email Của Bạn]</span>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 40px; text-align: center;">
+                    <h4>Quy trình tiếp theo:</h4>
+                    <ul style="list-style: none; padding: 0; color: #64748b; font-size: 10pt;">
+                        <li>1. Thảo luận & Chốt phạm vi (Scope)</li>
+                        <li>2. Ký kết hợp đồng & Đặt cọc</li>
+                        <li>3. Kick-off dự án (Ngày N)</li>
+                    </ul>
+                </div>
+
+                <div style="margin-top: 30px; text-align: center;">
+                    <button style="padding: 18px 50px; font-size: 14pt; background: var(--secondary); color: white; border-radius: 50px;">
+                        KÝ HỢP ĐỒNG NGAY
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="prevBtn" onclick="prevPage()" disabled><i class="fas fa-arrow-left"></i> Trước</button>
+        <button id="nextBtn" onclick="nextPage()">Tiếp theo <i class="fas fa-arrow-right"></i></button>
+    </div>
+
+    <script>
+        let currentPage = 0;
+        const pages = document.querySelectorAll('.page');
+        const totalPages = pages.length;
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        pages.forEach((page, index) => {
+            page.style.zIndex = totalPages - index;
+        });
+
+        function updateButtons() {
+            prevBtn.disabled = currentPage === 0;
+            nextBtn.disabled = currentPage === totalPages - 1;
+        }
+
+        function nextPage() {
+            if (currentPage < totalPages - 1) {
+                pages[currentPage].classList.add('flipped');
+                currentPage++;
+                updateButtons();
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 0) {
+                currentPage--;
+                pages[currentPage].classList.remove('flipped');
+                updateButtons();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextPage();
+            if (e.key === 'ArrowLeft') prevPage();
+        });
+    </script>
+</body>
+</html>
